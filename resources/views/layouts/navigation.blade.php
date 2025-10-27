@@ -33,7 +33,7 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <!-- ✅ Ubah route ke product-index -->
+                        <!--  Ubah route ke product-index -->
                         <x-dropdown-link :href="route('product-index')">
                             Product Master
                         </x-dropdown-link>

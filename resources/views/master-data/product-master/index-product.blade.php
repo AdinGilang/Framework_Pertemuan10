@@ -7,6 +7,19 @@
   </x-slot>
 
   <div class="container p-6 mx-auto">
+    {{-- 🔔 Pesan Sukses & Error --}}
+    <div class="overflow-x-auto">
+      @if (session('success'))
+        <div class="mb-4 rounded-lg bg-green-50 p-4 text-green-500 border border-green-200">
+          {{ session('success') }}
+        </div>
+      @elseif (session('error'))
+        <div class="mb-4 rounded-lg bg-red-50 p-4 text-red-500 border border-red-200">
+          {{ session('error') }}
+        </div>
+      @endif
+    </div>
+
     <div class="flex items-center justify-between mb-4">
       <h3 class="text-lg font-semibold text-gray-700">Daftar Produk</h3>
       <a href="{{ route('product-create') }}">
@@ -17,33 +30,120 @@
       </a>
     </div>
 
+    {{-- 🔍 Form Search --}}
+    <form method="GET" action="{{ route('product-index') }}" class="mb-4 flex items-center">
+      <input type="text" name="search" value="{{ request('search') }}"
+             placeholder="Cari produk..."
+             class="w-1/4 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
+      <button type="submit"
+              class="ml-2 rounded-lg bg-gray-800 px-4 py-2 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-600">
+        Cari
+      </button>
+    </form>
+
     <div class="overflow-x-auto bg-white rounded-lg shadow">
       <table class="min-w-full border border-gray-200">
+        
+        {{-- 🔽 Header dengan Sorting --}}
         <thead>
           <tr class="bg-gray-100 text-left text-gray-700">
-            <th class="px-4 py-2 border">ID</th>
-            <th class="px-4 py-2 border">Product Name</th>
+            <th class="px-4 py-2 border">
+              <a href="{{ route('product-index', ['sort' => 'id', 'order' => ($sortField == 'id' && $sortOrder == 'asc') ? 'desc' : 'asc']) }}"
+                 class="flex items-center">
+                ID
+                @if ($sortField == 'id')
+                  @if ($sortOrder == 'asc')
+                    🔼
+                  @else
+                    🔽
+                  @endif
+                @endif
+              </a>
+            </th>
+
+            <th class="px-4 py-2 border">
+              <a href="{{ route('product-index', ['sort' => 'product_name', 'order' => ($sortField == 'product_name' && $sortOrder == 'asc') ? 'desc' : 'asc', 'search' => request('search')]) }}"
+                 class="flex items-center">
+                Product Name
+                @if ($sortField == 'product_name')
+                  @if ($sortOrder == 'asc')
+                    🔼
+                  @else
+                    🔽
+                  @endif
+                @endif
+              </a>
+            </th>
+
             <th class="px-4 py-2 border">Unit</th>
-            <th class="px-4 py-2 border">Type</th>
+
+            <th class="px-4 py-2 border">
+              <a href="{{ route('product-index', ['sort' => 'type', 'order' => ($sortField == 'type' && $sortOrder == 'asc') ? 'desc' : 'asc', 'search' => request('search')]) }}"
+                 class="flex items-center">
+                Type
+                @if ($sortField == 'type')
+                  @if ($sortOrder == 'asc')
+                    🔼
+                  @else
+                    🔽
+                  @endif
+                @endif
+              </a>
+            </th>
+
             <th class="px-4 py-2 border">Information</th>
-            <th class="px-4 py-2 border">Qty</th>
-            <th class="px-4 py-2 border">Producer</th>
+
+            <th class="px-4 py-2 border">
+              <a href="{{ route('product-index', ['sort' => 'qty', 'order' => ($sortField == 'qty' && $sortOrder == 'asc') ? 'desc' : 'asc', 'search' => request('search')]) }}"
+                 class="flex items-center">
+                Qty
+                @if ($sortField == 'qty')
+                  @if ($sortOrder == 'asc')
+                    🔼
+                  @else
+                    🔽
+                  @endif
+                @endif
+              </a>
+            </th>
+
+            <th class="px-4 py-2 border">
+              <a href="{{ route('product-index', ['sort' => 'producer', 'order' => ($sortField == 'producer' && $sortOrder == 'asc') ? 'desc' : 'asc', 'search' => request('search')]) }}"
+                 class="flex items-center">
+                Producer
+                @if ($sortField == 'producer')
+                  @if ($sortOrder == 'asc')
+                    🔼
+                  @else
+                    🔽
+                  @endif
+                @endif
+              </a>
+            </th>
+
             <th class="px-4 py-2 border text-center">Aksi</th>
           </tr>
         </thead>
+
+        {{-- 🟢 Tabel Data --}}
         <tbody>
-          @foreach ($data as $item)
+          @forelse ($data as $item)
           <tr class="bg-white border-b hover:bg-gray-50 transition">
             <td class="px-4 py-2 border">{{ $item->id }}</td>
-            <td class="px-4 py-2 border">{{ $item->product_name }}</td>
+            <td class="px-4 py-2 border">
+              <a href="{{ route('product-detail', $item->id) }}" 
+                 class="text-blue-600 hover:text-blue-800 hover:underline transition">
+                {{ $item->product_name }}
+              </a>
+            </td>
             <td class="px-4 py-2 border">{{ $item->unit }}</td>
             <td class="px-4 py-2 border">{{ $item->type }}</td>
             <td class="px-4 py-2 border">{{ $item->information }}</td>
             <td class="px-4 py-2 border">{{ $item->qty }}</td>
             <td class="px-4 py-2 border">{{ $item->producer }}</td>
-            <td class="px-4 py-2 text-center border space-x-2">
 
-              <!-- Tombol Edit -->
+            <td class="px-4 py-2 text-center border space-x-2">
+              {{-- Tombol Edit --}}
               <a href="{{ route('product-edit', $item->id) }}"
                 class="inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 rounded-md shadow-md transition-all duration-200 focus:ring-2 focus:ring-blue-300">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1 text-white" fill="none"
@@ -54,7 +154,7 @@
                 Edit
               </a>
 
-              <!-- Tombol Hapus -->
+              {{-- Tombol Hapus --}}
               <button onclick="confirmDelete({{ $item->id }}, '{{ route('product-destroy', $item->id) }}')"
                 class="inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 rounded-md shadow-md transition-all duration-200 focus:ring-2 focus:ring-red-300">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1 text-white" fill="none"
@@ -64,37 +164,62 @@
                 </svg>
                 Hapus
               </button>
-
             </td>
           </tr>
-          @endforeach
+          @empty
+          <tr>
+            <td colspan="8" class="text-center py-6 text-gray-500">
+              🔍 Tidak ada produk ditemukan
+              @if (request('search'))
+                untuk kata kunci: <strong>"{{ request('search') }}"</strong>
+              @endif
+            </td>
+          </tr>
+          @endforelse
         </tbody>
       </table>
+
+      {{-- 🔢 Pagination --}}
+      <div class="mt-4 px-4 pb-4">
+        {{ $data->appends(['search' => request('search'), 'sort' => $sortField, 'order' => $sortOrder])->links() }}
+      </div>
     </div>
   </div>
 
+  {{-- 🔥 SweetAlert Konfirmasi Hapus --}}
   <script>
     function confirmDelete(id, deleteUrl) {
-      if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
-        let form = document.createElement('form');
-        form.method = 'POST';
-        form.action = deleteUrl;
+      Swal.fire({
+        title: 'Apakah Anda yakin?',
+        text: "Data produk ini akan dihapus secara permanen!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, hapus!',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let form = document.createElement('form');
+          form.method = 'POST';
+          form.action = deleteUrl;
 
-        let csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = '_token';
-        csrfInput.value = '{{ csrf_token() }}';
-        form.appendChild(csrfInput);
+          let csrfInput = document.createElement('input');
+          csrfInput.type = 'hidden';
+          csrfInput.name = '_token';
+          csrfInput.value = '{{ csrf_token() }}';
+          form.appendChild(csrfInput);
 
-        let methodInput = document.createElement('input');
-        methodInput.type = 'hidden';
-        methodInput.name = '_method';
-        methodInput.value = 'DELETE';
-        form.appendChild(methodInput);
+          let methodInput = document.createElement('input');
+          methodInput.type = 'hidden';
+          methodInput.name = '_method';
+          methodInput.value = 'DELETE';
+          form.appendChild(methodInput);
 
-        document.body.appendChild(form);
-        form.submit();
-      }
+          document.body.appendChild(form);
+          form.submit();
+        }
+      });
     }
   </script>
 </x-app-layout>

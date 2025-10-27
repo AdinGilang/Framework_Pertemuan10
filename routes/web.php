@@ -31,9 +31,12 @@ Route::middleware(['auth', 'verified', 'RoleCheck:admin'])->group(function () {
     Route::get('/product/{id}/edit', [ProductController::class, 'edit'])->name('product-edit');
     Route::put('/product/{id}', [ProductController::class, 'update'])->name('product-update');
     Route::delete('/product/{id}', [ProductController::class, 'destroy'])->name('product-destroy');
+
+    // 🟢 Route untuk halaman detail produk (Langkah 2 Bab 10)
+    Route::get('/product/detail/{id}', [ProductController::class, 'detail'])->name('product-detail');
 });
 
-// Profile Routes (masih di dalam auth tapi tanpa role check)
+// Profile Routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

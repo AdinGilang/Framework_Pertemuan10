@@ -32,5 +32,36 @@
                 {{ $slot }}
             </main>
         </div>
+
+        {{-- ✅ SweetAlert CDN --}}
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        {{-- ✅ Tampilkan alert success/error dari session --}}
+        @if (session('success'))
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: '{{ session('success') }}',
+                showConfirmButton: false,
+                timer: 2000, // otomatis hilang dalam 2 detik
+                timerProgressBar: true,
+                didClose: () => {
+                    // ✅ Redirect ke halaman daftar produk setelah popup tertutup
+                    window.location.href = "{{ route('product-index') }}";
+                }
+            });
+        </script>
+        @elseif (session('error'))
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal!',
+                text: '{{ session('error') }}',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Coba Lagi'
+            });
+        </script>
+        @endif
     </body>
 </html>

@@ -10,13 +10,37 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil semua data dari tabel products
-        $data = Product::all();
+        // 🧩 Gabungan: fitur pencarian + sorting + pagination
 
-        // Mengirim data ke view
-        return view('master-data.product-master.index-product', compact('data'));
+        // Ambil nilai search dan sorting dari query string
+        $search = $request->input('search');
+        $sortField = $request->input('sort', 'id'); // default urut berdasarkan ID
+        $sortOrder = $request->input('order', 'asc'); // default urutan ascending
+
+        // Query dasar
+        $query = Product::query();
+
+        // Filter pencarian (kalau ada input search)
+        if (!empty($search)) {
+            $query->where('product_name', 'like', "%{$search}%")
+                  ->orWhere('type', 'like', "%{$search}%")
+                  ->orWhere('producer', 'like', "%{$search}%");
+        }
+
+        // Sorting berdasarkan kolom & urutan
+        $query->orderBy($sortField, $sortOrder);
+
+        // Pagination + simpan parameter query di URL
+        $data = $query->paginate(5)->appends([
+            'search' => $search,
+            'sort' => $sortField,
+            'order' => $sortOrder
+        ]);
+
+        // Kirim data ke view
+        return view('master-data.product-master.index-product', compact('data', 'sortField', 'sortOrder'));
     }
 
     /**
@@ -55,6 +79,18 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
         return view('master-data.product-master.show-product', compact('product'));
+    }
+
+    /**
+     * 🟢 Langkah 3: Menampilkan detail produk (untuk halaman detail-product.blade.php)
+     */
+    public function detail($id)
+    {
+        // Ambil data produk berdasarkan ID
+        $product = Product::findOrFail($id);
+
+        // Kirim data produk ke view detail-product.blade.php
+        return view('master-data.product-master.detail-product', compact('product'));
     }
 
     /**
