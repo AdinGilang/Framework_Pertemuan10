@@ -23,7 +23,9 @@ Route::middleware(['auth', 'verified', 'RoleCheck:admin'])->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
-    // Product CRUD Routes
+    // ==========================
+    // 🧩 Product CRUD Routes
+    // ==========================
     Route::get('/product', [ProductController::class, 'index'])->name('product-index');
     Route::get('/product/create', [ProductController::class, 'create'])->name('product-create');
     Route::post('/product', [ProductController::class, 'store'])->name('product-store');
@@ -32,11 +34,26 @@ Route::middleware(['auth', 'verified', 'RoleCheck:admin'])->group(function () {
     Route::put('/product/{id}', [ProductController::class, 'update'])->name('product-update');
     Route::delete('/product/{id}', [ProductController::class, 'destroy'])->name('product-destroy');
 
-    // 🟢 Route untuk halaman detail produk (Langkah 2 Bab 10)
+    // ==========================
+    // 📤 Export Routes
+    // ==========================
+    Route::get('/product/export/excel', [ProductController::class, 'export'])->name('product-export');
+    Route::get('/product/export/pdf', [ProductController::class, 'exportPdf'])->name('product-export-pdf');
+    Route::get('/product/export/jpg', [ProductController::class, 'exportJpg'])->name('product-export-jpg');
+
+
+
+    // ==========================
+    // 🔍 Detail Produk (Bab 10)
+    // ==========================
     Route::get('/product/detail/{id}', [ProductController::class, 'detail'])->name('product-detail');
 });
 
-// Profile Routes
+/*
+|--------------------------------------------------------------------------
+| Profile Routes
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
